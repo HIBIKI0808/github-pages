@@ -1,12 +1,13 @@
 import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import { Backdrop } from './components/Backdrop';
+import { DepthStage } from './components/DepthStage';
 import { Chara } from './components/Chara';
 import { Particles } from './components/Particles';
 import { Photos } from './components/Photos';
 import { Telop } from './components/Telop';
 import { YearCounter } from './components/YearCounter';
-import { cameraAt, photoPath, resolvePhotos, SKIES } from './lib';
+import { cameraAt, depthItems, photoPath, resolvePhotos, SKIES } from './lib';
 import type { Cut } from './timeline';
 import { TRANSITION_FRAMES } from './timeline';
 
@@ -40,9 +41,19 @@ export const CutView: React.FC<{ cut: Cut; prevYear: number; first: boolean }> =
   return (
     <AbsoluteFill>
       <AbsoluteFill style={style}>
-        <Backdrop sky={cut.sky} cam={cam} scroll={scroll} frame={frame} bgPhoto={cut.bgPhoto ? photoPath(cut.bgPhoto) : undefined} />
+        <Backdrop sky={cut.sky} cam={cam} scroll={scroll} frame={frame}
+          behind={cut.bgPhoto ? (
+            <AbsoluteFill style={{ opacity: 0.75 }}>
+              <DepthStage items={depthItems([photoPath(cut.bgPhoto)])} frame={frame} dur={dur} fullBleed />
+              <AbsoluteFill style={{ background: `linear-gradient(transparent 35%, ${sky.bottom})` }} />
+            </AbsoluteFill>
+          ) : null} />
         {cut.particles === 'stars' ? <Particles kind="stars" frame={frame} /> : null}
-        <Photos layout={cut.layout} srcs={srcs} dur={dur} p={p} frame={frame} cam={cam} sepia={cut.sepia ?? 0} />
+        {cut.layout === 'depth' ? (
+          <DepthStage items={depthItems(srcs)} frame={frame} dur={dur} sepia={cut.sepia ?? 0} />
+        ) : (
+          <Photos layout={cut.layout} srcs={srcs} dur={dur} p={p} frame={frame} cam={cam} sepia={cut.sepia ?? 0} pop={cut.pop} />
+        )}
         {cut.particles && cut.particles !== 'stars' ? <Particles kind={cut.particles} frame={frame} /> : null}
         {cut.chars.map((c, i) => <Chara key={i} c={c} frame={frame} dur={dur} index={i} />)}
         <Telop lines={cut.telop} frame={frame} fps={fps} durFrames={durationInFrames} ink={sky.ink} />

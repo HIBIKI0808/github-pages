@@ -14,14 +14,18 @@
   "license": "ISC",
   "dependencies": {
     "@fontsource/klee-one": "^5.3.2",
+    "@react-three/fiber": "^8.18.0",
     "@remotion/cli": "^4.0.551",
     "@remotion/fonts": "^4.0.551",
+    "@remotion/three": "^4.0.551",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "remotion": "^4.0.551"
+    "remotion": "^4.0.551",
+    "three": "^0.170.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.33",
+    "@types/three": "^0.170.0",
     "typescript": "^7.1.2"
   },
   "private": true

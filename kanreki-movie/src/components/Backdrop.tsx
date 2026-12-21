@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, Img, staticFile } from 'remotion';
+import { AbsoluteFill } from 'remotion';
 import { CamState, SKIES } from '../lib';
 import type { Sky } from '../timeline';
 import { HEIGHT, WIDTH } from '../timeline';
@@ -14,7 +14,7 @@ const hillPath = (seed: number, amp: number, base: number, w: number) => {
   return `M-200,${HEIGHT} L${pts.join(' L')} L${w + 200},${HEIGHT} Z`;
 };
 
-export const Backdrop: React.FC<{ sky: Sky; cam: CamState; scroll: number; bgPhoto?: string; frame: number }> = ({ sky, cam, scroll, bgPhoto, frame }) => {
+export const Backdrop: React.FC<{ sky: Sky; cam: CamState; scroll: number; behind?: React.ReactNode; frame: number }> = ({ sky, cam, scroll, behind, frame }) => {
   const c = SKIES[sky];
   const night = sky === 'night' || sky === 'dusk';
   // 奥の層ほど動きが小さい＝パララックス
@@ -26,12 +26,7 @@ export const Backdrop: React.FC<{ sky: Sky; cam: CamState; scroll: number; bgPho
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ background: `linear-gradient(${c.top}, ${c.bottom})` }} />
-      {bgPhoto ? (
-        <AbsoluteFill style={{ opacity: 0.55, transform: `scale(${1.15 + cam.scale * 0.05}) translateX(${-cam.x * 0.08}px)` }}>
-          <Img src={staticFile(bgPhoto)} style={{ width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(6px) saturate(1.1)' }} />
-          <AbsoluteFill style={{ background: `linear-gradient(transparent 40%, ${c.bottom})` }} />
-        </AbsoluteFill>
-      ) : null}
+      {behind}
       {/* 太陽 / 月 */}
       <div
         style={{

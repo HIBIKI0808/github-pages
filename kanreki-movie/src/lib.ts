@@ -1,5 +1,6 @@
 import { Easing, interpolate, random, spring } from 'remotion';
 import index from './photoIndex.json';
+import metaJson from './photoMeta.json';
 import type { Camera, Cut, Sky } from './timeline';
 
 const idx = index.idx as Record<string, string>;
@@ -54,3 +55,14 @@ export const SKIES: Record<Sky, { top: string; bottom: string; hill: string[]; i
 export const rnd = (seed: string | number) => random(seed);
 export const fadeIn = (frame: number, start: number, len: number) =>
   interpolate(frame, [start, start + len], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+
+export type PhotoMeta = { depth: string; cutout: string; area: number; bbox: [number, number, number, number] | null; aspect: number };
+const meta = metaJson as unknown as Record<string, PhotoMeta>;
+// 'photos/06_x/001_ABCDEFGH.jpg' → メタ情報（奥行き・切り抜き）
+export const metaFor = (src: string): PhotoMeta | undefined => meta[src.split('/').pop()!.slice(4, 12)];
+// 飛び出し演出に向く写真か（人物が小さすぎず、写真いっぱいでもない）
+export const canPop = (m?: PhotoMeta) => !!m && !!m.bbox && m.area > 0.03 && m.area < 0.55;
+
+// 奥行き写真用：写真パス → { 写真, 奥行きマップ, 縦横比 }
+export const depthItems = (srcs: string[]) =>
+  srcs.map((src) => ({ src, m: metaFor(src) })).filter((x) => x.m).map(({ src, m }) => ({ src, depth: m!.depth, aspect: m!.aspect }));

@@ -5,3 +5,5 @@ Config.setVideoImageFormat('jpeg');
 import fs from 'fs';
 const LOCAL_SHELL = '/opt/pw-browsers/chromium_headless_shell';
 if (fs.existsSync(LOCAL_SHELL)) Config.setBrowserExecutable(LOCAL_SHELL);
+// GPU のない環境でも Three.js（WebGL）を描けるように、ソフトウェア描画を使う
+Config.setChromiumOpenGlRenderer('swangle');
