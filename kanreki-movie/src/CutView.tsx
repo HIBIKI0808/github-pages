@@ -4,16 +4,12 @@ import { Chara } from './components/Chara';
 import { Particles } from './components/Particles';
 import { Photos } from './components/Photos';
 import { Slideshow } from './components/Slideshow';
-import { Telop } from './components/Telop';
-import { YearCounter } from './components/YearCounter';
 import { cameraAt, resolvePhotos } from './lib';
 import type { Cut } from './timeline';
 import { TRANSITION_FRAMES } from './timeline';
 
-const ACT_LABEL: Record<string, string> = { OP: '', 起: '第一章　出会い', 承: '第二章　家族が増える', 転: '第三章　子が育つ', 結: '第四章　また家族が増える', フィナーレ: '', ED: '' };
-const INK = '#fffaf0';
 
-export const CutView: React.FC<{ cut: Cut; prevYear: number; first: boolean }> = ({ cut, prevYear, first }) => {
+export const CutView: React.FC<{ cut: Cut; first: boolean }> = ({ cut, first }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const dur = durationInFrames / fps;
@@ -51,8 +47,6 @@ export const CutView: React.FC<{ cut: Cut; prevYear: number; first: boolean }> =
         {/* 下側を少し暗くしてキャラを見やすく */}
         {slideshow ? <AbsoluteFill style={{ background: 'linear-gradient(transparent 70%, rgba(0,0,0,.35))' }} /> : null}
         {cut.chars.map((c, i) => <Chara key={i} c={{ ...c, scale: (c.scale ?? 1) * (cut.layout === 'none' ? 1 : 0.62) }} frame={frame} dur={dur} index={i} />)}
-        <Telop lines={cut.telop} frame={frame} fps={fps} durFrames={durationInFrames} ink={cut.layout === 'none' ? '#4a3b2a' : INK} />
-        {cut.no > 2 ? <YearCounter from={prevYear} to={cut.year} frame={frame} fps={fps} ink={INK} label={ACT_LABEL[cut.act] ?? ''} /> : null}
       </AbsoluteFill>
       {flash > 0 ? <AbsoluteFill style={{ background: '#fff', opacity: flash }} /> : null}
     </AbsoluteFill>

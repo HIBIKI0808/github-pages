@@ -1,5 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, Audio, getStaticFiles, Sequence, staticFile } from 'remotion';
+import { Lyrics } from './components/Lyrics';
 import { CutView } from './CutView';
 import { CUTS, FPS, TRANSITION_FRAMES } from './timeline';
 
@@ -22,12 +23,13 @@ export const Movie: React.FC = () => {
         const start = Math.round(cut.from * FPS) - (i ? TRANSITION_FRAMES : 0);
         const end = Math.round(cut.to * FPS);
         return (
-          <Sequence key={cut.no} from={start} durationInFrames={end - start} name={`#${cut.no} ${cut.telop[0] ?? cut.act}`}>
-            <CutView cut={cut} prevYear={i ? CUTS[i - 1].year : cut.year} first={i === 0} />
+          <Sequence key={cut.no} from={start} durationInFrames={end - start} name={`#${cut.no} ${cut.act}`}>
+            <CutView cut={cut} first={i === 0} />
           </Sequence>
         );
       })}
       <PaperOverlay />
+      <Lyrics />
       {hasSong ? <Audio src={staticFile('audio/song.mp3')} /> : null}
     </AbsoluteFill>
   );
