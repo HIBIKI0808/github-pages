@@ -11,7 +11,7 @@ npm install
 素材を置く（Git には入りません）:
 - 写真を時代別に仕分け: `python3 tools/sort_photos.py <写真フォルダ> assets/photos_sorted`
 - キャラ画像（1〜6.webp）: `assets/chara/src/`
-- 曲: `public/audio/song.mp3`（置けば自動で入ります）
+- 曲: `public/audio/song.mp3`（置けば自動で入ります。共有ページの音源URLから取得）
 
 ```bash
 npm run prepare   # 写真の縮小・キャラの白背景抜き・写真の索引づくり

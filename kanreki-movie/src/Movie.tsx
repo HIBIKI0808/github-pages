@@ -1,8 +1,8 @@
 import React from 'react';
-import { AbsoluteFill, Audio, getStaticFiles, Sequence, staticFile } from 'remotion';
+import { AbsoluteFill, Audio, getStaticFiles, interpolate, Sequence, staticFile, useCurrentFrame } from 'remotion';
 import { Lyrics } from './components/Lyrics';
 import { CutView } from './CutView';
-import { CUTS, FPS, TRANSITION_FRAMES } from './timeline';
+import { CUTS, FPS, TOTAL_FRAMES, TRANSITION_FRAMES } from './timeline';
 
 // 紙のざらつき＋四隅を少し暗く（手作りのあたたかさ）
 const PaperOverlay: React.FC = () => (
@@ -14,6 +14,13 @@ const PaperOverlay: React.FC = () => (
     <AbsoluteFill style={{ background: 'radial-gradient(ellipse at center, transparent 60%, rgba(40,25,10,.28))' }} />
   </AbsoluteFill>
 );
+
+// 最後の3秒で曲と一緒に暗転
+const EndFade: React.FC = () => {
+  const frame = useCurrentFrame();
+  const o = interpolate(frame, [TOTAL_FRAMES - FPS * 3, TOTAL_FRAMES - 1], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  return o > 0 ? <AbsoluteFill style={{ background: '#000', opacity: o }} /> : null;
+};
 
 export const Movie: React.FC = () => {
   const hasSong = getStaticFiles().some((f) => f.name === 'audio/song.mp3');
@@ -30,6 +37,7 @@ export const Movie: React.FC = () => {
       })}
       <PaperOverlay />
       <Lyrics />
+      <EndFade />
       {hasSong ? <Audio src={staticFile('audio/song.mp3')} /> : null}
     </AbsoluteFill>
   );

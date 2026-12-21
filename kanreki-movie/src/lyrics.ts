@@ -8,8 +8,8 @@ export const LYRICS_TEXT = `
 // 曲に合わせた各行の表示開始（秒）。歌詞の行数と同じ数だけ書けば、その秒数で出ます。
 // 空のままなら、START〜END の間に文字数に合わせて自動で並べます（曲が届いたら合わせ直す）。
 export const TIMING: number[] = [];
-export const START = 14;
-export const END = 230;
+export const START = 15;
+export const END = 318;
 const BREAK_SECONDS = 4; // 空行ぶんの間
 
 export type LyricLine = { text: string; from: number; to: number };
