@@ -9,7 +9,9 @@ import { HEIGHT, WIDTH } from '../timeline';
 const vert = /* glsl */ `
 uniform sampler2D depthMap; uniform float amp; varying vec2 vUv; varying float vD;
 void main(){ vUv = uv; float d = texture2D(depthMap, uv).r; vD = d;
-  vec3 p = position; p.z += (d - 0.5) * amp;
+  // 縁の近くは平らに（写真の輪郭が波打たないように）
+  float edge = smoothstep(0.0, 0.08, uv.x) * smoothstep(1.0, 0.92, uv.x) * smoothstep(0.0, 0.08, uv.y) * smoothstep(1.0, 0.92, uv.y);
+  vec3 p = position; p.z += (d - 0.5) * amp * edge;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`;
 const frag = /* glsl */ `
 uniform sampler2D map; uniform float opacity; uniform float sepia; uniform float glow; varying vec2 vUv; varying float vD;
@@ -35,7 +37,7 @@ const useTextures = (paths: string[]) => {
   return tex;
 };
 
-const DepthMesh: React.FC<{ item: DepthItem; tex: Record<string, THREE.Texture>; opacity: number; h: number; amp: number; sepia: number; frame: boolean; spin: number }> = ({ item, tex, opacity, h, amp, sepia, frame, spin }) => {
+const DepthMesh: React.FC<{ item: DepthItem; tex: Record<string, THREE.Texture>; opacity: number; h: number; amp: number; sepia: number; frame: boolean; spin: number; lift: number }> = ({ item, tex, opacity, h, amp, sepia, frame, spin, lift }) => {
   const uniforms = useMemo(() => ({ map: { value: null as THREE.Texture | null }, depthMap: { value: null as THREE.Texture | null }, amp: { value: amp }, opacity: { value: 1 }, sepia: { value: 0 }, glow: { value: 1 } }), [amp]);
   uniforms.map.value = tex[item.src] ?? null;
   uniforms.depthMap.value = tex[item.depth] ?? null;
@@ -44,10 +46,10 @@ const DepthMesh: React.FC<{ item: DepthItem; tex: Record<string, THREE.Texture>;
   if (!uniforms.map.value || !uniforms.depthMap.value) return null;
   const w = h * item.aspect;
   return (
-    <group rotation={[0, spin, 0]} position={[0, frame ? 0.17 : 0, 0]}>
+    <group rotation={[0, spin, 0]} position={[0, lift, 0]}>
       {frame ? (
         <mesh position={[0, -h * 0.02, -amp * 0.55]}>
-          <planeGeometry args={[w * 1.07, h * 1.14]} />
+          <planeGeometry args={[w + h * 0.03, h * 1.03]} />
           <meshBasicMaterial color="#fffdf7" transparent opacity={opacity} />
         </mesh>
       ) : null}
@@ -60,17 +62,20 @@ const DepthMesh: React.FC<{ item: DepthItem; tex: Record<string, THREE.Texture>;
 };
 
 // 1カットの中で写真を順番に見せる。カメラはゆっくり横移動＋前進して、奥行きのずれを見せる
-export const DepthStage: React.FC<{ items: DepthItem[]; frame: number; dur: number; fullBleed?: boolean; sepia?: number }> = ({ items, frame, dur, fullBleed, sepia = 0 }) => {
+export const DepthStage: React.FC<{ items: DepthItem[]; frame: number; dur: number; fullBleed?: boolean; fit?: boolean; dir?: number; sepia?: number }> = ({ items, frame, dur, fullBleed, fit, dir: dirIn, sepia = 0 }) => {
   const { fps } = useVideoConfig();
   const tex = useTextures(items.flatMap((i) => [i.src, i.depth]));
   const t = frame / fps;
   const seg = dur / items.length;
   const idx = Math.min(items.length - 1, Math.floor(t / seg));
   const local = (t - idx * seg) / seg; // 0→1
-  const dir = idx % 2 ? -1 : 1;
-  const camX = interpolate(local, [0, 1], [-0.32, 0.32]) * dir;
-  const camZ = interpolate(local, [0, 1], [2.35, 1.95]);
-  const camY = fullBleed ? 0 : 0.12;
+  const dir = dirIn ?? (idx % 2 ? -1 : 1);
+  const camX = interpolate(local, [0, 1], fit ? [-0.18, 0.18] : [-0.32, 0.32]) * dir;
+  const camZ = interpolate(local, [0, 1], fit ? [2.32, 2.16] : [2.35, 1.95]);
+  const camY = fullBleed || fit ? 0 : 0.12;
+  // fit: 画面いっぱい（1780×960px の枠に収まる大きさ）。距離2.3で 1080px ≒ 1.674 単位
+  const unit = (2 * 2.3 * Math.tan((20 * Math.PI) / 180)) / 1080;
+  const fitH = (a: number) => Math.min(960, 1780 / a) * unit;
   const h = fullBleed ? 2.5 : 0.86;
   const fade = 0.35 / seg;
   return (
@@ -83,7 +88,7 @@ export const DepthStage: React.FC<{ items: DepthItem[]; frame: number; dur: numb
           const lt = (t - i * seg) / seg;
           const op = i === idx ? Math.min(1, interpolate(lt, [0, fade], [i === 0 ? 1 : 0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })) : i === idx - 1 ? interpolate(lt, [1, 1 + fade * 0.6], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 0;
           if (op <= 0.001) return null;
-          return <DepthMesh key={it.src} item={it} tex={tex} opacity={op} h={h} amp={fullBleed ? 0.5 : 0.32} sepia={sepia} frame={!fullBleed} spin={fullBleed ? 0 : interpolate(lt, [0, 1], [0.12, -0.12]) * (i % 2 ? -1 : 1)} />;
+          return <DepthMesh key={it.src} item={it} tex={tex} opacity={op} h={fit ? fitH(it.aspect) : h} amp={fullBleed ? 0.5 : fit ? 0.42 : 0.32} sepia={sepia} frame={!fullBleed} lift={fit ? 0 : 0.17} spin={fullBleed ? 0 : interpolate(lt, [0, 1], fit ? [0.07, -0.07] : [0.12, -0.12]) * dir} />;
         })}
       </ThreeCanvas>
     </div>

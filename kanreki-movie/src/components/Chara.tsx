@@ -4,7 +4,7 @@ import { ease } from '../lib';
 import type { CharOnStage } from '../timeline';
 import { WIDTH } from '../timeline';
 
-const FLOOR = 1000; // 足元の高さ
+const FLOOR = 1052; // 足元の高さ
 const BASE_H = 300;
 
 export const Chara: React.FC<{ c: CharOnStage; frame: number; dur: number; index: number }> = ({ c, frame, dur, index }) => {

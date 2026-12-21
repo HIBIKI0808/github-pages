@@ -23,7 +23,7 @@ export const YearCounter: React.FC<{ from: number; to: number; frame: number; fp
   });
   return (
     <div style={{ position: 'absolute', right: 60, top: 40, color: ink, fontFamily: FONT, textAlign: 'right' }}>
-      <div style={{ display: 'flex', fontSize: 62, fontWeight: 600, padding: '0 14px', background: 'rgba(255,255,255,.22)', borderRadius: 12, border: `2px solid ${ink}55` }}>{digits}</div>
+      <div style={{ display: 'flex', fontSize: 62, fontWeight: 600, padding: '0 14px', background: 'rgba(0,0,0,.42)', borderRadius: 12, border: `2px solid ${ink}55` }}>{digits}</div>
       <div style={{ fontSize: 26, marginTop: 6, opacity: 0.85 }}>{label}</div>
     </div>
   );
