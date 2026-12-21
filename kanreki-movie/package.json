@@ -1,0 +1,28 @@
+{
+  "name": "kanreki-movie",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "studio": "remotion studio",
+    "prepare": "bash tools/prepare_public.sh",
+    "proxy": "remotion render Kanreki out/roughcut_540p.mp4 --scale=0.5",
+    "render": "remotion render Kanreki out/kanreki_1080p.mp4",
+    "typecheck": "tsc -p ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/klee-one": "^5.3.2",
+    "@remotion/cli": "^4.0.551",
+    "@remotion/fonts": "^4.0.551",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.551"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.33",
+    "typescript": "^7.1.2"
+  },
+  "private": true
+}
