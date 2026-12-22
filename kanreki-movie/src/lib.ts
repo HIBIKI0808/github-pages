@@ -1,14 +1,14 @@
 import { Easing, interpolate, random, spring } from 'remotion';
 import index from './photoIndex.json';
 import metaJson from './photoMeta.json';
-import type { Camera, Cut, Sky } from './timeline';
+import type { Camera, Sky } from './timeline';
 
 const idx = index.idx as Record<string, string>;
 const eras = index.eras as Record<string, string[]>;
 
 // 写真の指定（先頭8文字 or 'era:xx'）→ public 内のパス一覧
-export const resolvePhotos = (cut: Cut): string[] =>
-  cut.photos.flatMap((p) => {
+export const resolvePhotos = (photos: string[]): string[] =>
+  photos.flatMap((p) => {
     if (p === 'era:*') return Object.entries(eras).filter(([e]) => !e.startsWith('9')).flatMap(([, ks]) => ks.map((k) => idx[k]));
     if (p.startsWith('era:')) return (eras[p.slice(4)] ?? []).map((k) => idx[k]);
     return idx[p] ? [idx[p]] : [];
@@ -60,9 +60,3 @@ export type PhotoMeta = { depth: string; cutout: string; area: number; bbox: [nu
 const meta = metaJson as unknown as Record<string, PhotoMeta>;
 // 'photos/06_x/001_ABCDEFGH.jpg' → メタ情報（奥行き・切り抜き）
 export const metaFor = (src: string): PhotoMeta | undefined => meta[src.split('/').pop()!.slice(4, 12)];
-// 飛び出し演出に向く写真か（人物が小さすぎず、写真いっぱいでもない）
-export const canPop = (m?: PhotoMeta) => !!m && !!m.bbox && m.area > 0.03 && m.area < 0.55;
-
-// 奥行き写真用：写真パス → { 写真, 奥行きマップ, 縦横比 }
-export const depthItems = (srcs: string[]) =>
-  srcs.map((src) => ({ src, m: metaFor(src) })).filter((x) => x.m).map(({ src, m }) => ({ src, depth: m!.depth, aspect: m!.aspect }));

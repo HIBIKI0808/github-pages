@@ -15,7 +15,9 @@ npm install
 
 ```bash
 npm run prepare   # 写真の縮小・キャラの白背景抜き・写真の索引づくり
-python tools/process_photos.py <モデルフォルダ>  # 奥行きマップ＋人物の切り抜き（要: pip install "rembg[cpu]" onnxruntime）
+python tools/process_photos.py <モデルフォルダ>  # 写真の縦横比など（src/photoMeta.json）
+python tools/slice_poses.py     # assets/chara_src/<who>_poses.jpg（2段×5列のポーズ表）→ public/chara/<who>/<pose>.png
+python tools/similar_photos.py  # 似ている写真のグループ → src/similar.json
 npm run studio    # ブラウザでプレビュー（好きな位置にシークして確認）
 npm run proxy     # 540p で書き出し（確認用）
 npm run render    # 1080p で本番書き出し
@@ -27,6 +29,7 @@ npm run render    # 1080p で本番書き出し
 - 写真の時代分け → `tools/photo_eras.py` を書き換えて `sort_photos.py` を再実行
 
 ## 立体の演出
-- `layout: 'depth'` … 写真をAIの奥行きマップで凸凹にした3Dの板に貼り、カメラを動かして立体的に見せる（Three.js）
-- `pop: true` … 人物を切り抜いて額から飛び出させ、背景はセピアに沈める（クロマキー風）
-- `bgPhoto` … 背景いっぱいに奥行き写真を敷く
+- 場面の並び・秒数・使う写真 … `src/timeline.ts` の `SCENES`
+- キャラの物語（ポーズ・動き・風景）… `src/Stories.tsx`。キャラは `beats`（何秒に・どこへ・どのポーズ）で動かす
+- 写真の並べ方・最低表示時間 … `src/components/PhotoPages.tsx` の `MIN_SEC`
+- 手描き風の線 … `src/components/Sketch.tsx`（rough.js）、風景パーツ … `src/components/Scenery.tsx`

@@ -1,8 +1,8 @@
 import React from 'react';
 import { AbsoluteFill, Audio, getStaticFiles, interpolate, Sequence, staticFile, useCurrentFrame } from 'remotion';
 import { Lyrics } from './components/Lyrics';
-import { CutView } from './CutView';
-import { CUTS, FPS, TOTAL_FRAMES, TRANSITION_FRAMES } from './timeline';
+import { SceneView } from './CutView';
+import { FPS, SCENES, TOTAL_FRAMES, TRANSITION_FRAMES } from './timeline';
 
 // 紙のざらつき＋四隅を少し暗く（手作りのあたたかさ）
 const PaperOverlay: React.FC = () => (
@@ -26,12 +26,12 @@ export const Movie: React.FC = () => {
   const hasSong = getStaticFiles().some((f) => f.name === 'audio/song.mp3');
   return (
     <AbsoluteFill style={{ background: '#000' }}>
-      {CUTS.map((cut, i) => {
-        const start = Math.round(cut.from * FPS) - (i ? TRANSITION_FRAMES : 0);
-        const end = Math.round(cut.to * FPS);
+      {SCENES.map((scene, i) => {
+        const start = Math.round(scene.from * FPS) - (i ? TRANSITION_FRAMES : 0);
+        const end = Math.round(scene.to * FPS);
         return (
-          <Sequence key={cut.no} from={start} durationInFrames={end - start} name={`#${cut.no} ${cut.act}`}>
-            <CutView cut={cut} first={i === 0} />
+          <Sequence key={i} from={start} durationInFrames={end - start} name={`${i + 1} ${scene.note}`}>
+            <SceneView scene={scene} first={i === 0} />
           </Sequence>
         );
       })}
