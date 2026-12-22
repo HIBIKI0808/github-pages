@@ -5,6 +5,7 @@
 import React from 'react';
 import { AbsoluteFill, Img, interpolate, random, spring, staticFile } from 'remotion';
 import similar from '../similar.json';
+import photoSizes from '../photoSizes.json';
 import { metaFor } from '../lib';
 
 export type PageKind = 'single' | 'duo' | 'trio' | 'prints' | 'quad';
@@ -82,6 +83,9 @@ const Print: React.FC<{ src: string; cx: number; cy: number; bw: number; bh: num
   const a = aspectOf(src);
   let w = bw - border * 2, h = w / a;
   if (h > bh - border * 2) { h = bh - border * 2; w = h * a; }
+  // 元の写真より大きくはしない（引き伸ばさない）
+  const nat = (photoSizes as Record<string, number[]>)[keyOf(src)];
+  if (nat && w > nat[0]) { w = nat[0]; h = w / a; }
   const off = (1 - enter);
   const dx = from === 'left' ? -off * 500 : from === 'right' ? off * 500 : 0;
   const dy = from === 'up' ? off * 400 : from === 'drop' ? -off * 120 : 0;
@@ -101,16 +105,16 @@ const PageView: React.FC<{ page: Page; t: number; fps: number; sepia: number; id
   const lt = t - page.from + T; // ページ内の時間（入り始め=0）
   const en = (d: number) => spring({ frame: (lt - d) * fps, fps, config: { damping: 16, stiffness: 90 } });
   const p = Math.max(0, Math.min(1, lt / (page.to - page.from + T)));
-  const zoom = 1 + p * 0.05; // ゆっくり寄る
+  const zoom = 1; // 写真は拡大しない（引き伸ばさない）。代わりにページ全体がほんの少し流れる
   const R = (k: string) => random(`pg-${idx}-${k}`) * 2 - 1;
   const s = page.srcs;
+  const drift = { transform: `translate(${(p - 0.5) * -24}px, ${(p - 0.5) * -8}px)` };
   if (page.kind === 'single') {
-    const src = s[0];
     return (
-      <AbsoluteFill>
-        {/* 余白は同じ写真をぼかして敷く */}
-        <Img src={staticFile(src)} style={{ position: 'absolute', inset: -60, width: 2040, height: 1200, objectFit: 'cover', filter: `blur(36px) brightness(.72) saturate(.9)${sepia ? ` sepia(${sepia})` : ''}` }} />
-        <Print src={src} cx={960} cy={540} bw={1880} bh={1050} enter={1} zoom={zoom} sepia={sepia} border={0} />
+      <AbsoluteFill style={{ background: PAPER }}>
+        <AbsoluteFill style={drift}>
+          <Print src={s[0]} cx={960} cy={535} bw={1860} bh={1050} enter={1} zoom={zoom} sepia={sepia} border={12} />
+        </AbsoluteFill>
       </AbsoluteFill>
     );
   }
@@ -136,11 +140,12 @@ const PageView: React.FC<{ page: Page; t: number; fps: number; sepia: number; id
   }
   if (page.kind === 'prints') {
     // テーブルに1枚ずつ置いていく感じ
-    const spots = [[690, 470, -3], [1250, 610, 2.5]];
+    // 重ねるのは端の少しだけ
+    const spots = [[520, 500, -2.5], [1400, 580, 2]];
     return (
       <AbsoluteFill>
         {paper}
-        {s.map((src, i) => <Print key={src} src={src} cx={spots[i][0] + R(`x${i}`) * 30} cy={spots[i][1] + R(`y${i}`) * 20} bw={1220} bh={880} rot={spots[i][2] + R(`r${i}`)} enter={en(i * 1.1)} from="drop" zoom={zoom} sepia={sepia} />)}
+        {s.map((src, i) => <Print key={src} src={src} cx={spots[i][0] + R(`x${i}`) * 30} cy={spots[i][1] + R(`y${i}`) * 20} bw={1000} bh={900} rot={spots[i][2] + R(`r${i}`)} enter={en(i * 1.1)} from="drop" zoom={zoom} sepia={sepia} />)}
       </AbsoluteFill>
     );
   }

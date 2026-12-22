@@ -17,7 +17,7 @@ const hasLyrics = getStaticFiles().some((f) => f.name === 'lyrics.txt');
   .finally(() => continueRender(handle));
 
 // 歌詞：画面の下に小さめに。左から右へ、書いていくように出て、行の終わりにすっと消える。
-// 目立ちすぎないよう、太字・帯・大きな影はつけない（写真の上でも読めるだけの、うすい白のふち）。
+// 読みやすさ優先：白い手書き文字に、こげ茶のふちどり。後ろだけうっすら暗くする。
 export const Lyrics: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -31,12 +31,18 @@ export const Lyrics: React.FC = () => {
   const edge = w * 110; // 書いている先っぽ（%）
   const mask = `linear-gradient(90deg, #000 ${edge - 10}%, transparent ${edge}%)`;
   return (
-    <div style={{ position: 'absolute', left: 0, right: 0, bottom: 44, textAlign: 'center', fontFamily: FONT, opacity: out * 0.95 }}>
-      <span style={{ display: 'inline-block', fontSize: 46, color: '#fffdf6', letterSpacing: '0.08em',
-        textShadow: '0 0 2px rgba(50,38,25,.8), 0 0 4px rgba(50,38,25,.6), 0 1px 2px rgba(50,38,25,.6), 0 0 16px rgba(40,30,20,.45)',
-        WebkitMaskImage: mask, maskImage: mask }}>
-        {line.text}
-      </span>
-    </div>
+    <>
+      {/* 文字の後ろだけ、うっすら暗くして読みやすく（帯にはしない） */}
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 190, opacity: out,
+        background: 'radial-gradient(ellipse 52% 70% at 50% 78%, rgba(30,22,14,.42), rgba(30,22,14,0) 100%)' }} />
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 46, textAlign: 'center', fontFamily: FONT, opacity: out }}>
+        <span style={{ display: 'inline-block', fontSize: 58, color: '#fffdf6', letterSpacing: '0.06em',
+          WebkitTextStroke: '6px rgba(45,34,22,.75)', paintOrder: 'stroke fill',
+          textShadow: '0 2px 6px rgba(30,22,14,.6)',
+          WebkitMaskImage: mask, maskImage: mask }}>
+          {line.text}
+        </span>
+      </div>
+    </>
   );
 };

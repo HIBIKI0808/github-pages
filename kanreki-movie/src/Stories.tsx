@@ -97,7 +97,8 @@ const Meeting: React.FC<{ t: number; f: number; fps: number }> = ({ t, f, fps })
 };
 
 // ── 3. 家族がふえる：夜空から星がひとつずつ降りてきて、子どもになる ──
-const KIDS: Who[] = ['childA', 'childB', 'childC', 'childD'];
+// 生まれた順：長男（スーツ）→ 次男（黒ジャケット・白インナー）→ 三男（緑）→ 四男（グレー）
+const KIDS: Who[] = ['childB', 'childA', 'childC', 'childD'];
 const Births: React.FC<{ t: number; f: number; fps: number }> = ({ t, f, fps }) => {
   const lands = [3, 6, 9, 11.5];
   const xs = [0.58, 0.67, 0.76, 0.85];
