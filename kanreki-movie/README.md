@@ -24,7 +24,7 @@ npm run render    # 1080p で本番書き出し
 ```
 
 ## 直し方
-- 歌詞 → `src/lyrics.ts` の `LYRICS_TEXT` に貼るだけ（画面に出る文字は歌詞だけ）。曲に合わせるときは `TIMING` に各行の開始秒を書く
+- 歌詞 → `public/lyrics.txt` に貼る（家族のことが書かれているので公開リポジトリには入れない）。曲の区切りは `src/lyrics.ts` の `SECTIONS`、行ごとに合わせたい時は `TIMING`
 - 秒数・写真・テロップ・カメラワーク・キャラの動き → `src/timeline.ts` を書き換えるだけ
 - 写真の時代分け → `tools/photo_eras.py` を書き換えて `sort_photos.py` を再実行
 

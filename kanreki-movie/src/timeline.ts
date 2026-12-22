@@ -2,7 +2,7 @@
 // 秒数は曲（白いバラとさんじゅうにねん・5分44秒）の流れに合わせてあります。
 //   story  … ちびキャラだけの物語（src/Stories.tsx）
 //   photos … 写真のページめくり（1枚・2枚・3枚・4枚を混ぜる。最低表示時間あり）
-//   sixty / mosaic … 最後の「60」とモザイク
+//   mosaic … 最後の写真のモザイク
 // 画面に出る文字は歌詞だけ（src/lyrics.ts）。
 
 import type { StoryId } from './Stories';
@@ -46,7 +46,7 @@ export const SCENES: Scene[] = [
   { kind: 'photos', from: 268, to: 290, transition: 'page', seed: 6, note: '新しい家族・いま',
     photos: ['AFAB72A8', '2799183C', '29B0EF6F', 'BBA9F3B3', '072C188B', '21A688BF', '2819EDBD', 'A6C5E292', 'AB18C070', '1A7A2F3D', '1E61D5D7', '17100E5A', 'E885B3B2', '8BCFAA3B', '95F62E03', 'CA8F8016', 'E867C774', '55BC3895', 'B78FBE63', '59CCF380', '0E799F85', '203EB030', '5E8C2BEF'] },
   { kind: 'story', story: 'finale', from: 290, to: 310, transition: 'iris', note: '後奏：夜の丘にみんな集まって花火' },
-  { kind: 'sixty', from: 310, to: 326, transition: 'fade', photos: ['era:*'], note: '写真が集まって「60」' },
+  { kind: 'story', story: 'thanks', from: 310, to: 326, transition: 'fade', note: '夜空に「いつもありがとう」と手書きで。家族みんなでハート' },
   { kind: 'mosaic', from: 326, to: 343.6, transition: 'fade', photos: ['era:*'], note: '全部の写真のモザイク＋みんなで手をふる' },
 ];
 

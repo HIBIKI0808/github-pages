@@ -9,8 +9,8 @@ import { metaFor } from '../lib';
 
 export type PageKind = 'single' | 'duo' | 'trio' | 'prints' | 'quad';
 // 1ページの最低表示秒数（写真の枚数が多いページほど長め）
-export const MIN_SEC: Record<PageKind, number> = { single: 3.5, duo: 4.5, trio: 5.5, prints: 5.5, quad: 6.5 };
-const COUNT: Record<PageKind, number> = { single: 1, duo: 2, trio: 3, prints: 3, quad: 4 };
+export const MIN_SEC: Record<PageKind, number> = { single: 3.5, duo: 4.5, trio: 5.5, prints: 5, quad: 6.5 };
+const COUNT: Record<PageKind, number> = { single: 1, duo: 2, trio: 3, prints: 2, quad: 4 };
 const T = 0.7; // ページ切り替えの秒数
 const PAPER = '#f3ebdd';
 
@@ -34,7 +34,8 @@ export const dedupe = (srcs: string[]) => {
 };
 
 // 並べ方の順番（写真の縦横を見て選ぶ）
-const PATTERN: PageKind[] = ['single', 'duo', 'trio', 'single', 'prints', 'duo', 'single', 'quad'];
+// 写真が小さくなりすぎないよう、1ページは最大2枚（3枚・4枚の並べ方は使わない）
+const PATTERN: PageKind[] = ['single', 'duo', 'single', 'prints', 'duo', 'single'];
 const chunk = (srcs: string[], seed: number): { kind: PageKind; srcs: string[] }[] => {
   const pages: { kind: PageKind; srcs: string[] }[] = [];
   let i = 0, k = seed;
@@ -44,7 +45,8 @@ const chunk = (srcs: string[], seed: number): { kind: PageKind; srcs: string[] }
     const portrait = (j: number) => i + j < srcs.length && aspectOf(srcs[i + j]) < 0.95;
     if (kind === 'single' && portrait(0) && portrait(1)) kind = 'duo'; // 縦の写真は2枚並べる
     if (kind === 'quad' && left < 4) kind = left >= 3 ? 'trio' : left === 2 ? 'duo' : 'single';
-    if ((kind === 'trio' || kind === 'prints') && left < 3) kind = left === 2 ? 'duo' : 'single';
+    if (kind === 'trio' && left < 3) kind = left === 2 ? 'duo' : 'single';
+    if (kind === 'prints' && left < 2) kind = 'single';
     if (kind === 'duo' && left < 2) kind = 'single';
     pages.push({ kind, srcs: srcs.slice(i, i + COUNT[kind]) });
     i += COUNT[kind];
@@ -134,11 +136,11 @@ const PageView: React.FC<{ page: Page; t: number; fps: number; sepia: number; id
   }
   if (page.kind === 'prints') {
     // テーブルに1枚ずつ置いていく感じ
-    const spots = [[520, 420, -4], [1400, 400, 3], [960, 690, -1.5]];
+    const spots = [[690, 470, -3], [1250, 610, 2.5]];
     return (
       <AbsoluteFill>
         {paper}
-        {s.map((src, i) => <Print key={src} src={src} cx={spots[i][0] + R(`x${i}`) * 30} cy={spots[i][1] + R(`y${i}`) * 20} bw={980} bh={700} rot={spots[i][2] + R(`r${i}`)} enter={en(i * 0.9)} from="drop" zoom={zoom} sepia={sepia} />)}
+        {s.map((src, i) => <Print key={src} src={src} cx={spots[i][0] + R(`x${i}`) * 30} cy={spots[i][1] + R(`y${i}`) * 20} bw={1220} bh={880} rot={spots[i][2] + R(`r${i}`)} enter={en(i * 1.1)} from="drop" zoom={zoom} sepia={sepia} />)}
       </AbsoluteFill>
     );
   }

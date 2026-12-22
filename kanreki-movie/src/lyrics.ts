@@ -1,39 +1,54 @@
-// ★歌詞：下の `` の間に、曲の歌詞をそのまま貼るだけで画面に出ます。
+// ★歌詞：public/lyrics.txt に曲の歌詞をそのまま貼る（[Verse 1] などの見出しで区切る）。
+//   ・家族のことが書かれているので、公開リポジトリには入れない（public/ は git に入らない）
 //   ・1行 ＝ 画面に出る1行
-//   ・空行 ＝ 間奏など（少し間をあける）
+//   ・見出し行（[ ] で囲んだ行）は画面には出ない。下の SECTIONS の順に、その区間の中へ行を並べる
 // 画面に出る文字は歌詞だけです（日付・年号・テロップは出しません）。
-export const LYRICS_TEXT = `
-`;
-
-// 曲に合わせた各行の表示開始（秒）。歌詞の行数と同じ数だけ書けば、その秒数で出ます。
-// 空のままなら、START〜END の間に文字数に合わせて自動で並べます（曲が届いたら合わせ直す）。
+// 曲の区切り（秒）。音の解析で、サビが 1:05・2:41・4:18 の3回、1番と2番のAメロが同じメロディー（96.5秒ずれ）と分かったので、それに合わせた。
+// 3番は 3:51〜3:56 で一度音が引くので、前半4行と後半4行に分けてある。
+// ずれていたら、ここの秒数を直すだけで全部の行が動く。行ごとに細かく合わせたい時は TIMING に行数ぶん書く。
+export const SECTIONS: [number, number][] = [
+  [14, 64.5], // Verse 1
+  [65, 100], // Chorus
+  [111.5, 161], // Verse 2
+  [161.5, 197], // Chorus
+  [201, 230.5], // Verse 3 前半（4行）
+  [236, 257.5], // Verse 3 後半（4行）
+  [258.5, 294], // Chorus
+  [297, 334], // Outro
+];
 export const TIMING: number[] = [];
-export const START = 15;
-export const END = 318;
-const BREAK_SECONDS = 4; // 空行ぶんの間
 
 export type LyricLine = { text: string; from: number; to: number };
 
-export const lyricLines = (): LyricLine[] => {
-  const raw = LYRICS_TEXT.replace(/^\n+|\n+$/g, '').split('\n').map((l) => l.trim());
-  if (!raw.length || (raw.length === 1 && !raw[0])) return [];
-  const lines = raw.filter((l) => l);
-  let starts: number[];
-  if (TIMING.length === lines.length) {
-    starts = TIMING;
-  } else {
-    // 文字数（＋行ごとの最低時間）で重みをつけ、空行の分の間をあけて均等に並べる
-    const breaks = raw.filter((l) => !l).length;
-    const weights = lines.map((l) => 6 + [...l].length);
-    const total = weights.reduce((a, b) => a + b, 0);
-    const span = END - START - breaks * BREAK_SECONDS;
-    starts = [];
-    let t = START, li = 0;
-    for (const l of raw) {
-      if (!l) { t += BREAK_SECONDS; continue; }
-      starts.push(t);
-      t += (weights[li++] / total) * span;
-    }
+const parse = (src: string) => {
+  const blocks: string[][] = [];
+  for (const raw of src.split('\n')) {
+    const l = raw.trim();
+    if (!l) continue;
+    if (/^\[.*\]$/.test(l)) { blocks.push([]); continue; }
+    if (!blocks.length) blocks.push([]);
+    blocks[blocks.length - 1].push(l);
   }
-  return lines.map((text, i) => ({ text, from: starts[i], to: Math.min(i + 1 < lines.length ? starts[i + 1] - 0.15 : END, starts[i] + 8) }));
+  // Verse 3 は前半・後半の2区間に分ける（8行なら4行ずつ）
+  return blocks.flatMap((b, i) => (i === 4 && b.length === 8 ? [b.slice(0, 4), b.slice(4)] : [b]));
+};
+
+export const lyricLines = (src: string): LyricLine[] => {
+  const blocks = parse(src);
+  const out: LyricLine[] = [];
+  blocks.forEach((lines, bi) => {
+    const sec = SECTIONS[bi];
+    if (!sec) return;
+    const [a, b] = sec;
+    const w = lines.map((l) => 4 + [...l].length); // 文字数で長さを配分
+    const total = w.reduce((x, y) => x + y, 0);
+    let t = a;
+    lines.forEach((text, i) => {
+      const d = ((b - a) * w[i]) / total;
+      out.push({ text, from: t, to: t + d - 0.25 });
+      t += d;
+    });
+  });
+  if (TIMING.length === out.length) return out.map((l, i) => ({ ...l, from: TIMING[i], to: i + 1 < out.length ? TIMING[i + 1] - 0.25 : l.to }));
+  return out;
 };

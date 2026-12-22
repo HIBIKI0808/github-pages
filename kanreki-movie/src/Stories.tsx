@@ -6,8 +6,9 @@ import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remo
 import { Beat, Chibi, Sparkle, Who } from './components/Chibi';
 import { Building, Cloud, Falling, Flower, Hill, House, mix, Moon, Star, Sun, Tree } from './components/Scenery';
 import { Rough, SketchDefs } from './components/Sketch';
+import { FONT } from './components/Lyrics';
 
-export type StoryId = 'opening' | 'meeting' | 'births' | 'growing' | 'work' | 'departures' | 'finale' | 'ending';
+export type StoryId = 'opening' | 'meeting' | 'births' | 'growing' | 'work' | 'departures' | 'finale' | 'thanks' | 'ending';
 
 const cl = (v: number) => Math.max(0, Math.min(1, v));
 // a 秒から len 秒かけて 0→1
@@ -307,6 +308,35 @@ const Finale: React.FC<{ t: number; f: number; fps: number }> = ({ t, f, fps }) 
   );
 };
 
+// ── 8. 「いつもありがとう」：夜空に手書きで書かれていく。家族みんなでハート ──
+const THANKS = 'いつもありがとう';
+const Thanks: React.FC<{ t: number; f: number; fps: number }> = ({ t, f, fps }) => {
+  const w = interpolate(t, [1.2, 5.2], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const edge = w * 112;
+  const mask = `linear-gradient(90deg, #000 ${edge - 12}%, transparent ${edge}%)`;
+  const order: Who[] = ['childA', 'childB', 'father', 'mother', 'childC', 'childD'];
+  return (
+    <>
+      <Sky top="#1f2752" bottom="#54497e" />
+      <Stage camX={interpolate(t, [0, 16], [0, 80])} layers={[
+        { f: 0.05, el: <>{Array.from({ length: 30 }, (_, i) => <Star key={i} x={(i * 331) % 1900 + 20} y={40 + ((i * 157) % 560)} s={0.4 + (i % 3) * 0.18} frame={f} seed={600 + i} />)}</> },
+        { f: 0.4, el: <Hill yLine={860} amp={26} color="#3f4f70" frame={f} seed={601} /> },
+        { f: 1, el: <Hill yLine={930} amp={8} color="#566e5e" frame={f} seed={602} x1={2400} /> },
+      ]} front={<>
+        {/* 書き終わったら下に手描きの線 */}
+        <Rough frame={f} seed={610} draw={dr(t, 5.2, 1)} stroke="#f6d9a0" sw={4} shape={{ t: 'curve', pts: [[560, 470], [900, 488], [1250, 478], [1380, 468]] }} />
+        {t > 6 ? <g opacity={interpolate(t, [6, 7], [0, 1], { extrapolateRight: 'clamp' })}><Falling kind="heart" frame={f} n={22} seed={11} /></g> : null}
+      </>}>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 230, textAlign: 'center', fontFamily: FONT, fontSize: 176, color: '#fff6dc', letterSpacing: '0.06em',
+          textShadow: '0 0 18px rgba(255,220,150,.55), 0 3px 4px rgba(20,15,40,.5)', WebkitMaskImage: mask, maskImage: mask }}>
+          {[...THANKS].map((ch, i) => <span key={i} style={{ display: 'inline-block', transform: `translateY(${Math.sin(i * 1.7) * 8}px) rotate(${Math.sin(i * 2.3) * 3}deg)` }}>{ch}</span>)}
+        </div>
+        <Actors t={t} fps={fps} ground={1000} cast={order.map((who, i): Cast => ({ who, appearAt: 0.3 + Math.abs(i - 2.5) * 0.25, beats: [{ t: 0, x: 0.2 + i * 0.12, scale: 0.85, pose: 'stand' }, { t: 5.6 + i * 0.15, pose: 'heart' }, { t: 10, pose: who === 'father' ? 'shy' : 'heart' }, { t: 12.5, pose: 'jump' }] }))} />
+      </Stage>
+    </>
+  );
+};
+
 export const Story: React.FC<{ id: StoryId }> = ({ id }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -320,6 +350,7 @@ export const Story: React.FC<{ id: StoryId }> = ({ id }) => {
     case 'work': return <Work {...p} />;
     case 'departures': return <Departures {...p} />;
     case 'finale': return <Finale {...p} />;
+    case 'thanks': return <Thanks {...p} />;
     default: return null;
   }
 };
