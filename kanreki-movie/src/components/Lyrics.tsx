@@ -27,7 +27,7 @@ export const Lyrics: React.FC = () => {
   const chars = [...line.text];
   const writeSec = Math.min(1.8, 0.09 * chars.length + 0.3);
   const w = interpolate(t, [line.from, line.from + writeSec], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const out = interpolate(t, [line.to - 0.5, line.to], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const out = interpolate(t, [line.to - 0.25, line.to], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const edge = w * 110; // 書いている先っぽ（%）
   const mask = `linear-gradient(90deg, #000 ${edge - 10}%, transparent ${edge}%)`;
   return (

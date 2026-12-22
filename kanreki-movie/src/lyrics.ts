@@ -1,54 +1,42 @@
 // ★歌詞：public/lyrics.txt に曲の歌詞をそのまま貼る（[Verse 1] などの見出しで区切る）。
 //   ・家族のことが書かれているので、公開リポジトリには入れない（public/ は git に入らない）
 //   ・1行 ＝ 画面に出る1行
-//   ・見出し行（[ ] で囲んだ行）は画面には出ない。下の SECTIONS の順に、その区間の中へ行を並べる
+//   ・見出し行（[ ] で囲んだ行）は画面には出ない。各行の出る時間は下の TIMES（上から順に1行ずつ対応）
 // 画面に出る文字は歌詞だけです（日付・年号・テロップは出しません）。
-// 曲の区切り（秒）。音の解析で、サビが 1:05・2:41・4:18 の3回、1番と2番のAメロが同じメロディー（96.5秒ずれ）と分かったので、それに合わせた。
-// 3番は 3:51〜3:56 で一度音が引くので、前半4行と後半4行に分けてある。
-// ずれていたら、ここの秒数を直すだけで全部の行が動く。行ごとに細かく合わせたい時は TIMING に行数ぶん書く。
-export const SECTIONS: [number, number][] = [
-  [14, 64.5], // Verse 1
-  [65, 100], // Chorus
-  [111.5, 161], // Verse 2
-  [161.5, 197], // Chorus
-  [201, 230.5], // Verse 3 前半（4行）
-  [236, 257.5], // Verse 3 後半（4行）
-  [258.5, 294], // Chorus
-  [297, 334], // Outro
+// 各行の「歌い出し」と「歌い終わり」（秒）。声だけを取り出した音源を音声認識にかけて、言葉ごとの時刻から決めた。
+// 行は歌い出しで出て、歌い終わるまで次の行に変わらない。直したい行はここの数字を変えるだけ。
+export const TIMES: [number, number][] = [
+  // 1番
+  [13.9, 20.0], [20.3, 26.6], [27.3, 33.46], [33.46, 39.5],
+  [40.96, 47.7], [47.7, 54.16], [54.16, 60.78], [60.78, 68.72],
+  // サビ1
+  [68.72, 75.72], [75.72, 82.3], [82.3, 88.96], [88.96, 95.84], [98.6, 106.28],
+  // 2番
+  [110.42, 116.28], [116.28, 122.98], [122.98, 130.36], [130.36, 137.18],
+  [137.18, 143.96], [143.96, 150.1], [150.1, 156.92], [156.92, 165.14],
+  // サビ2
+  [165.14, 172.06], [172.06, 178.76], [178.76, 185.58], [185.58, 191.56], [192.68, 203.02],
+  // 3番
+  [203.02, 209.56], [209.56, 216.24], [216.24, 219.92], [219.92, 229.94],
+  [233.3, 240.0], [240.0, 245.94], [246.52, 252.94], [252.94, 261.68],
+  // サビ3
+  [261.68, 268.86], [268.86, 275.3], [275.3, 282.0], [282.0, 288.9], [288.9, 298.1],
+  // アウトロ
+  [298.94, 305.74], [305.74, 312.74], [312.74, 319.86], [319.86, 329.44],
 ];
-export const TIMING: number[] = [];
 
 export type LyricLine = { text: string; from: number; to: number };
 
-const parse = (src: string) => {
-  const blocks: string[][] = [];
-  for (const raw of src.split('\n')) {
-    const l = raw.trim();
-    if (!l) continue;
-    if (/^\[.*\]$/.test(l)) { blocks.push([]); continue; }
-    if (!blocks.length) blocks.push([]);
-    blocks[blocks.length - 1].push(l);
-  }
-  // Verse 3 は前半・後半の2区間に分ける（8行なら4行ずつ）
-  return blocks.flatMap((b, i) => (i === 4 && b.length === 8 ? [b.slice(0, 4), b.slice(4)] : [b]));
-};
+const parse = (src: string) =>
+  src.split('\n').map((l) => l.trim()).filter((l) => l && !/^\[.*\]$/.test(l));
 
 export const lyricLines = (src: string): LyricLine[] => {
-  const blocks = parse(src);
-  const out: LyricLine[] = [];
-  blocks.forEach((lines, bi) => {
-    const sec = SECTIONS[bi];
-    if (!sec) return;
-    const [a, b] = sec;
-    const w = lines.map((l) => 4 + [...l].length); // 文字数で長さを配分
-    const total = w.reduce((x, y) => x + y, 0);
-    let t = a;
-    lines.forEach((text, i) => {
-      const d = ((b - a) * w[i]) / total;
-      out.push({ text, from: t, to: t + d - 0.25 });
-      t += d;
-    });
-  });
-  if (TIMING.length === out.length) return out.map((l, i) => ({ ...l, from: TIMING[i], to: i + 1 < out.length ? TIMING[i + 1] - 0.25 : l.to }));
-  return out;
+  const lines = parse(src);
+  return lines.map((text, i) => {
+    const [from, end] = TIMES[i] ?? [0, 0];
+    const next = TIMES[i + 1];
+    // 歌い終わりまでは必ず出す。次の行がすぐ続く時はそこで交代、間があく時は少し余韻を残して消える
+    const to = next ? Math.min(next[0] - 0.05, end + 1.2) : end + 1.5;
+    return { text, from: from - 0.1, to: Math.max(to, end) };
+  }).filter((l) => l.to > l.from);
 };
