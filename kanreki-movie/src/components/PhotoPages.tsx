@@ -169,11 +169,10 @@ export const PhotoPages: React.FC<{ srcs: string[]; dur: number; frame: number; 
         if (pg.tr === 'push') style = { transform: `translateX(${(1 - ee) * 1920}px)` };
         if (pg.tr === 'cover') style = { transform: `translateX(${(1 - ee) * 1920}px)`, boxShadow: '-30px 0 40px rgba(0,0,0,.25)' };
         if (pg.tr === 'slideUp') style = { transform: `translateY(${(1 - ee) * 1080}px)`, boxShadow: '0 -30px 40px rgba(0,0,0,.25)' };
-        if (pg.tr === 'dip') style = { opacity: ee };
+        if (pg.tr === 'dip') style = { clipPath: `inset(0 ${(1 - ee) * 100}% 0 0)` }; // 左から拭うように（透かして重ねない）
         // 出ていく側：次が push なら一緒に左へ、それ以外は少し沈む
         if (next && x > 0) {
           if (next.tr === 'push') style = { ...style, transform: `translateX(${-xe * 1920}px)` };
-          else if (next.tr === 'dip') style = { ...style, opacity: 1 - xe };
           else style = { ...style, filter: `brightness(${1 - xe * 0.3})`, transform: `scale(${1 - xe * 0.04})` };
         }
         return (

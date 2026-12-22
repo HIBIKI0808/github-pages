@@ -15,6 +15,17 @@ ROOT = Path(__file__).resolve().parent.parent
 PHOTOS = ROOT / 'public' / 'photos'
 
 
+# 目で見て決めたもの（自動判定の上書き）
+SAME = [  # 同じ場面・似た構図
+    ('0C6D64BB', 'B9E7429E'), ('0382B879', 'D99315AD'), ('125538F9', 'B942166D'), ('B942166D', '2EDBDDD0'),
+    ('FEEB7BCC', '5C4D9564'), ('8DBE8A98', 'EC3D3A92'), ('77D99605', 'FA075686'), ('0E799F85', 'EF3B93F4'),
+    ('030BB9AD', 'EF3B93F4'), ('29B0EF6F', 'BBA9F3B3'), ('4BFAF8EE', 'BB3ED58F'), ('41518F83', '79CD33B5'),
+    ('1E61D5D7', 'E885B3B2'), ('AF8E7BE1', '05ED219B'), ('AD6B1193', 'AF8E7BE1'), ('C5A9715E', '05ED219B'),
+    ('306DE6CC', '78DDB66A'),
+]
+NOT_SAME = [('41518F83', 'F3C150F5')]  # 似て見えるけど別の場面
+
+
 def feats(path):
     im = ImageOps.exif_transpose(Image.open(path)).convert('RGB')
     g = np.asarray(im.convert('L').resize((17, 16), Image.BILINEAR), dtype=np.float32)
@@ -44,7 +55,10 @@ def main():
             ham = int((F[i][0] != F[j][0]).sum())  # 0〜256
             cd = float(np.abs(F[i][1] - F[j][1]).mean())
             hd = float(np.minimum(F[i][2], F[j][2]).sum())  # 色分布の重なり 0〜3
-            if (ham < 70 and cd < 0.09) or (ham < 100 and hd > 0.8 and cd < 0.085):
+            pair = {keys[i], keys[j]}
+            if any(pair == set(p) for p in NOT_SAME):
+                continue
+            if any(pair == set(p) for p in SAME) or (ham < 70 and cd < 0.09) or (ham < 100 and hd > 0.8 and cd < 0.085):
                 pairs.append((keys[i], keys[j], ham, round(cd, 3), round(hd, 2)))
                 parent[find(i)] = find(j)
     groups = {}
