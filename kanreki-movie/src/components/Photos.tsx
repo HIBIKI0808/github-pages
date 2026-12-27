@@ -6,7 +6,8 @@ import type { Layout } from '../timeline';
 type Place = { src: string; x: number; y: number; z: number; w: number; rot: number; rotY?: number; t0: number; key: string; tilt?: number; pin?: boolean; flip?: boolean };
 
 // 写真カード：白いフチ・影・中の写真がゆっくり動く（ケン・バーンズ）
-const PhotoCard: React.FC<{ p: Place; frame: number; sepia: number }> = ({ p, frame, sepia }) => {
+// thumb … 小さい写真を何十枚も並べる時は縮小版（thumbs/）を使う。大きいままだと読み込みが追いつかず、白く光るコマが出る
+const PhotoCard: React.FC<{ p: Place; frame: number; sepia: number; thumb?: boolean }> = ({ p, frame, sepia, thumb }) => {
   const { fps } = useVideoConfig();
   const s = spring({ frame: frame - p.t0 * fps, fps, config: { damping: 13, stiffness: 120 } });
   if (s <= 0.001) return null;
@@ -24,7 +25,7 @@ const PhotoCard: React.FC<{ p: Place; frame: number; sepia: number }> = ({ p, fr
       }}
     >
       <div style={{ overflow: 'hidden', aspectRatio: '4 / 3', background: '#ddd' }}>
-        <Img src={staticFile(p.src)} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${kb})`, filter: `sepia(${sepia})` }} />
+        <Img src={staticFile(thumb ? `thumbs/${p.src}` : p.src)} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${kb})`, filter: sepia ? `sepia(${sepia})` : undefined }} />
       </div>
     </div>
   );
@@ -129,7 +130,7 @@ export const Photos: React.FC<{ layout: Layout; srcs: string[]; dur: number; p: 
             <svg width={2600} height={1100}><path d="M200,700 C600,300 900,900 1300,500 S2100,300 2400,600" stroke="#c46b4a" strokeWidth={10} strokeDasharray="26 22" fill="none" /></svg>
           </div>
         ) : null}
-        {places.map((pl) => <PhotoCard key={pl.key + pl.x.toFixed(0)} p={pl} frame={frame} sepia={sepia} />)}
+        {places.map((pl) => <PhotoCard key={pl.key + pl.x.toFixed(0)} p={pl} frame={frame} sepia={sepia} thumb={layout === 'mosaic'} />)}
       </div>
     </div>
   );

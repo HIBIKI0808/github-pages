@@ -51,8 +51,8 @@ export const SCENES: Scene[] = [
     photos: ['6B3D4017', '030BB9AD', '8EB4E059', '4AA666A0', '5265C3CD', 'D6D1A68B', 'EE3E91E7', 'era:12_couple_trips'] },
   { kind: 'photos', from: 275, to: 286, transition: 'page', seed: 2, note: 'いま（3枚は必ず出す）',
     photos: ['!86436943', '!A5E9C879', '!798BECAF'] },
-  { kind: 'video', src: 'video/reveal.mp4', startAt: 8.3, from: 286, to: 296.5, transition: 'fade', note: '動画（大事なところだけ）' },
-  { kind: 'story', story: 'finale', offset: 3.5, from: 296.5, to: 309, transition: 'iris', note: '後奏：夜の丘にみんな集まって花火（wifeA・wifeC も）' },
+  { kind: 'video', src: 'video/reveal.mp4', startAt: 8.6, from: 286, to: 292.5, transition: 'fade', note: '動画（大事なところだけ）' },
+  { kind: 'story', story: 'finale', offset: 1, from: 292.5, to: 309, transition: 'iris', note: '後奏：夜の丘にみんな集まって花火（wifeA・wifeC も）' },
   { kind: 'story', story: 'thanks', from: 309, to: 323, transition: 'fade', note: '夜空に「いつもありがとう」と手書きで。家族みんなでハート' },
   { kind: 'mosaic', from: 323, to: 343.6, transition: 'fade', photos: ['era:*'], note: '全部の写真のモザイク＋みんなで手をふる' },
 ];
