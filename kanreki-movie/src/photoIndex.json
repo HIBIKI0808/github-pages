@@ -3,6 +3,7 @@
   "14508077": "photos/11_new_family/003_14508077.jpg",
   "36757882": "photos/07_outings/006_36757882.jpg",
   "43240933": "photos/11_new_family/004_43240933.jpg",
+  "86436943": "photos/15_good_news/001_86436943.jpg",
   "8E5B9AF9": "photos/00_roots/001_8E5B9AF9.jpg",
   "765D04DF": "photos/01_dating/001_765D04DF.jpg",
   "41518F83": "photos/01_dating/002_41518F83.jpg",
@@ -170,6 +171,8 @@
   "71DEFEA1": "photos/13_recent/008_71DEFEA1.jpg",
   "D99315AD": "photos/13_recent/009_D99315AD.jpg",
   "9D32B822": "photos/13_recent/010_9D32B822.jpg",
+  "A5E9C879": "photos/15_good_news/002_A5E9C879.jpg",
+  "798BECAF": "photos/15_good_news/003_798BECAF.jpg",
   "3CC9F101": "photos/90_broll/001_3CC9F101.jpg",
   "6B3D4017": "photos/90_broll/002_6B3D4017.jpg",
   "E1FBFE9C": "photos/90_broll/003_E1FBFE9C.jpg",
@@ -395,6 +398,11 @@
    "71DEFEA1",
    "D99315AD",
    "9D32B822"
+  ],
+  "15_good_news": [
+   "86436943",
+   "A5E9C879",
+   "798BECAF"
   ],
   "90_broll": [
    "3CC9F101",

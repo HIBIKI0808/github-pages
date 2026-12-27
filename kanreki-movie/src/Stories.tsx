@@ -238,14 +238,22 @@ const Work: React.FC<{ t: number; f: number; fps: number }> = ({ t, f, fps }) =>
   );
 };
 
-// ── 6. 旅立ち：夕焼けの丘。子どもたちはそれぞれの道へ。ふたりは並んで夕日の方へ ──
+// ── 6. 旅立ちと、ふえる家族：夕焼けの丘。子どもたちはそれぞれの道へ。
+//    しばらくして、子どもたちが新しい家族（wifeA・wifeC）と一緒に帰ってくる。みんなそろってジャンプ ──
 const Departures: React.FC<{ t: number; f: number; fps: number }> = ({ t, f, fps }) => {
-  const leave = [2, 3.6, 5.2, 6.8];
+  const leave = [1.2, 2.0, 2.8, 3.6];
   const dirs = [-1, 1, 1, -1];
+  const camX = interpolate(t, [0, 15], [0, 140]);
+  // 帰ってくる：[だれ, 出てくる時刻, 来る方向, 止まる位置, 着いてからのポーズ]
+  const back: [Who, number, 1 | -1, number, 'peace' | 'shy' | 'wave' | 'open'][] = [
+    ['childA', 6.2, 1, 0.56, 'peace'], ['wifeA', 6.5, 1, 0.64, 'shy'],
+    ['childC', 7.0, 1, 0.76, 'wave'], ['wifeC', 7.3, 1, 0.84, 'shy'],
+    ['childB', 7.6, -1, 0.12, 'open'], ['childD', 7.9, -1, 0.2, 'peace'],
+  ];
   return (
     <>
       <Sky top="#f0a77a" bottom="#fbe0b0" />
-      <Stage camX={interpolate(t, [0, 15], [0, 140])} layers={[
+      <Stage camX={camX} layers={[
         { f: 0.08, el: <Sun x={1500} y={520 + t * 14} s={1.5} frame={f} seed={301} color="#f38b5a" rays={false} /> },
         { f: 0.3, el: <Hill yLine={760} amp={50} color="#d9a07a" frame={f} seed={302} /> },
         { f: 1, el: <>
@@ -255,12 +263,18 @@ const Departures: React.FC<{ t: number; f: number; fps: number }> = ({ t, f, fps
           <Rough frame={f} seed={305} shape={{ t: 'path', d: 'M760,1080 Q900,960 760,900 M1160,1080 Q1020,960 1300,900' }} stroke="#9a7a5a" sw={3} />
         </> },
       ]} front={<g opacity={0.8}><Falling kind="leaf" frame={f} n={12} seed={9} /></g>}>
-        <Actors t={t} fps={fps} ground={940} camX={interpolate(t, [0, 15], [0, 140])} cast={[
-          { who: 'father', enter: 'none', beats: [{ t: 0, x: 0.42 }, { t: 1.6, pose: 'wave' }, { t: 8.6, pose: 'shy' }, { t: 10.6, walk: true, pose: 'stand' }, { t: 15.5, x: 0.68 }] },
-          { who: 'mother', enter: 'none', beats: [{ t: 0, x: 0.5 }, { t: 1.8, pose: 'wave2' }, { t: 8.8, pose: 'heart' }, { t: 10.6, walk: true, pose: 'stand' }, { t: 15.5, x: 0.76 }] },
-          ...KIDS.map((who, i): Cast => ({ who, enter: 'none', beats: [{ t: 0, x: 0.6 + i * 0.08, scale: 0.95 }, { t: leave[i] - 1, pose: 'wave' }, { t: leave[i], walk: true, flip: dirs[i] < 0, pose: 'stand' }, { t: leave[i] + 3, x: dirs[i] < 0 ? -0.12 : 1.15, hide: false }, { t: leave[i] + 3.2, hide: true }] })),
+        <Actors t={t} fps={fps} ground={940} camX={camX} cast={[
+          { who: 'father', enter: 'none', beats: [{ t: 0, x: 0.3 }, { t: 1, pose: 'wave' }, { t: 5, pose: 'think' }, { t: 9.6, pose: 'open' }, { t: 12.2, pose: 'jump' }] },
+          { who: 'mother', enter: 'none', beats: [{ t: 0, x: 0.39 }, { t: 1.2, pose: 'wave2' }, { t: 5.2, pose: 'shy' }, { t: 9.8, pose: 'heart' }, { t: 12.2, pose: 'jump' }] },
+          ...KIDS.map((who, i): Cast => ({ who, enter: 'none', beats: [{ t: 0, x: 0.52 + i * 0.08, scale: 0.95 }, { t: leave[i] - 0.8, pose: 'wave' }, { t: leave[i], walk: true, flip: dirs[i] < 0, pose: 'stand' }, { t: leave[i] + 2.6, x: dirs[i] < 0 ? -0.12 : 1.15 }, { t: leave[i] + 2.8, hide: true }] })),
+          // 帰ってくるときは別の役として出す（wifeA・wifeC はここで初登場）
+          ...back.map(([who, at, dir, x, pose]): Cast => {
+            const sc = who.startsWith('wife') ? 0.88 : 0.95;
+            return { who, appearAt: at, enter: 'fade', beats: [{ t: at, x: dir > 0 ? 1.12 : -0.12, walk: true, flip: dir > 0, scale: sc }, { t: at + 2.6, x, pose: 'stand', flip: false }, { t: at + 3, pose }, { t: 10.4, pose: who.startsWith('wife') ? 'heart' : pose }, { t: 12.2, pose: 'jump' }] };
+          }),
         ]} />
       </Stage>
+      {[['wifeA', 0.64, 9.6], ['wifeC', 0.84, 10]].map(([, x, at]) => <Sparkle key={String(at)} x={(x as number) * 1920 - camX} y={760} t={t - (at as number)} />)}
     </>
   );
 };
@@ -286,7 +300,7 @@ const Firework: React.FC<{ x: number; y: number; t: number; color: string; f: nu
 const Finale: React.FC<{ t: number; f: number; fps: number }> = ({ t, f, fps }) => {
   const fw = [[6.5, 560, 280, '#f2c14e'], [7.6, 1350, 230, '#f08a8a'], [9, 900, 170, '#9ad0f0'], [10.5, 1600, 330, '#c79ad8'], [12, 420, 220, '#f6d36b'], [13.2, 1100, 260, '#f08a8a'], [15, 760, 200, '#9ad0f0'], [15.6, 1450, 210, '#f2c14e']] as const;
   const from = [-0.1, -0.1, 1.1, 1.1];
-  const to = [0.14, 0.26, 0.74, 0.86];
+  const to = [0.1, 0.2, 0.73, 0.85];
   return (
     <>
       <Sky top="#1f2752" bottom="#5a4f86" />
@@ -300,8 +314,10 @@ const Finale: React.FC<{ t: number; f: number; fps: number }> = ({ t, f, fps }) 
         </> },
       ]} front={t > 14 ? <Falling kind="confetti" frame={f - 14 * fps} n={40} seed={3} /> : null}>
         <Actors t={t} fps={fps} ground={945} camX={0} cast={[
-          { who: 'father', enter: 'fade', beats: [{ t: 0, x: 0.45 }, { t: 5.5, pose: 'wave' }, { t: 7.6, pose: 'jump' }, { t: 10, pose: 'shy' }, { t: 12.5, pose: 'open' }, { t: 14.5, pose: 'jump' }] },
-          { who: 'mother', enter: 'fade', beats: [{ t: 0, x: 0.55 }, { t: 5.5, pose: 'wave2' }, { t: 7.6, pose: 'open' }, { t: 10, pose: 'heart' }, { t: 14.5, pose: 'jump' }] },
+          { who: 'wifeA', appearAt: 1.6, enter: 'fade', beats: [{ t: 1.6, x: -0.1, walk: true, scale: 0.88 }, { t: 5, x: 0.3, pose: 'wave' }, { t: 7.6, pose: 'heart' }, { t: 11, pose: 'peace' }, { t: 14.5, pose: 'jump' }] },
+          { who: 'wifeC', appearAt: 2.2, enter: 'fade', beats: [{ t: 2.2, x: 1.1, walk: true, flip: true, scale: 0.88 }, { t: 5.4, x: 0.63, pose: 'wave2', flip: false }, { t: 7.6, pose: 'open' }, { t: 11, pose: 'heart' }, { t: 14.5, pose: 'jump' }] },
+          { who: 'father', enter: 'fade', beats: [{ t: 0, x: 0.42 }, { t: 5.5, pose: 'wave' }, { t: 7.6, pose: 'jump' }, { t: 10, pose: 'shy' }, { t: 12.5, pose: 'open' }, { t: 14.5, pose: 'jump' }] },
+          { who: 'mother', enter: 'fade', beats: [{ t: 0, x: 0.52 }, { t: 5.5, pose: 'wave2' }, { t: 7.6, pose: 'open' }, { t: 10, pose: 'heart' }, { t: 14.5, pose: 'jump' }] },
           ...KIDS.map((who, i): Cast => ({ who, appearAt: 0.8 + i * 0.6, enter: 'fade', beats: [{ t: 0.8 + i * 0.6, x: from[i], walk: true, flip: from[i] > 0.5, scale: 0.95 }, { t: 4.2 + i * 0.4, x: to[i], pose: 'wave', flip: false }, { t: 7.6, pose: (['open', 'peace', 'heart', 'open'] as const)[i] }, { t: 11, pose: (['peace', 'wave', 'peace', 'wave2'] as const)[i] }, { t: 14.5, pose: 'jump' }] })),
         ]} />
       </Stage>
@@ -338,9 +354,11 @@ const Thanks: React.FC<{ t: number; f: number; fps: number }> = ({ t, f, fps }) 
   );
 };
 
-export const Story: React.FC<{ id: StoryId }> = ({ id }) => {
-  const frame = useCurrentFrame();
+// offset … 頭の何秒ぶんを飛ばして始めるか（アニメを短くする時に、出だしの歩いてくる所などを省く）
+export const Story: React.FC<{ id: StoryId; offset?: number }> = ({ id, offset = 0 }) => {
+  const fr = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
+  const frame = fr + Math.round(offset * fps);
   const t = frame / fps;
   const p = { t, f: frame, fps };
   switch (id) {
@@ -361,8 +379,8 @@ export const EndingCast: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const order: Who[] = ['childA', 'childB', 'father', 'mother', 'childC', 'childD'];
+  const order: Who[] = ['childB', 'wifeA', 'childA', 'father', 'mother', 'childC', 'wifeC', 'childD'];
   return (
-    <Actors t={t} fps={fps} ground={1050} cast={order.map((who, i): Cast => ({ who, appearAt: 2 + i * 0.25, beats: [{ t: 0, x: 0.2 + i * 0.12, scale: 0.75, pose: i % 2 ? 'wave2' : 'wave' }, { t: 12, pose: 'heart' }] }))} />
+    <Actors t={t} fps={fps} ground={1050} cast={order.map((who, i): Cast => ({ who, appearAt: 2 + i * 0.2, beats: [{ t: 0, x: 0.13 + i * 0.105, scale: who.startsWith('wife') ? 0.62 : 0.7, pose: i % 2 ? 'wave2' : 'wave' }, { t: 12, pose: 'heart' }] }))} />
   );
 };

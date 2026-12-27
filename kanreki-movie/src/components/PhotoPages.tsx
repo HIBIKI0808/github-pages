@@ -55,15 +55,18 @@ const chunk = (srcs: string[], seed: number): { kind: PageKind; srcs: string[] }
   return pages;
 };
 
-export const planPages = (all: string[], dur: number, seed = 0): Page[] => {
+export const planPages = (all: string[], dur: number, seed = 0, keep: Set<string> = new Set()): Page[] => {
   let srcs = dedupe(all);
   let pages = chunk(srcs, seed);
   const need = (ps: typeof pages) => ps.reduce((a, p) => a + MIN_SEC[p.kind], 0);
   // 入りきらない → 均等に間引く
+  // 「必ず出す」写真（keep）は間引かない
   while (need(pages) > dur && srcs.length > 1) {
-    const drop = Math.max(1, Math.round(srcs.length * (1 - dur / need(pages)) * 0.5));
-    const step = srcs.length / drop;
-    const rm = new Set(Array.from({ length: drop }, (_, j) => Math.floor(j * step + step / 2)));
+    const cand = srcs.map((s, j) => (keep.has(s) ? -1 : j)).filter((j) => j >= 0);
+    if (!cand.length) break;
+    const drop = Math.min(cand.length, Math.max(1, Math.round(srcs.length * (1 - dur / need(pages)) * 0.5)));
+    const step = cand.length / drop;
+    const rm = new Set(Array.from({ length: drop }, (_, j) => cand[Math.floor(j * step + step / 2)]));
     srcs = srcs.filter((_, j) => !rm.has(j));
     pages = chunk(srcs, seed);
   }
@@ -159,8 +162,8 @@ const PageView: React.FC<{ page: Page; t: number; fps: number; sepia: number; id
   );
 };
 
-export const PhotoPages: React.FC<{ srcs: string[]; dur: number; frame: number; fps: number; sepia?: number; seed?: number }> = ({ srcs, dur, frame, fps, sepia = 0, seed = 0 }) => {
-  const pages = React.useMemo(() => planPages(srcs, dur, seed), [srcs, dur, seed]);
+export const PhotoPages: React.FC<{ srcs: string[]; dur: number; frame: number; fps: number; sepia?: number; seed?: number; keep?: Set<string> }> = ({ srcs, dur, frame, fps, sepia = 0, seed = 0, keep }) => {
+  const pages = React.useMemo(() => planPages(srcs, dur, seed, keep), [srcs, dur, seed, keep]);
   const t = frame / fps;
   return (
     <AbsoluteFill style={{ background: PAPER }}>

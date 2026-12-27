@@ -112,11 +112,15 @@ def slice_sheet(who):
     if base.exists():
         im = Image.open(base).convert('RGBA')
         im.resize((round(im.width * HEIGHT / im.height), HEIGHT), Image.LANCZOS).save(OUT / who / 'stand.png')
+    else:
+        # 立ち姿の1枚がない人（wifeA・wifeC）は「腰に手」を立ち姿に使う
+        Image.open(OUT / who / 'hips.png').save(OUT / who / 'stand.png')
     print(who, 'ok', [f'{p}' for p in POSES])
 
 
 if __name__ == '__main__':
-    for who in ['father', 'mother', 'childA', 'childB', 'childC', 'childD']:
+    # wifeA・wifeC はあとから足したポーズ表
+    for who in sys.argv[1:] or ['father', 'mother', 'childA', 'childB', 'childC', 'childD', 'wifeA', 'wifeC']:
         slice_sheet(who)
 
 

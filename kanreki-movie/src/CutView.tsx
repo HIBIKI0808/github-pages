@@ -3,7 +3,8 @@ import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remo
 import { Particles } from './components/Particles';
 import { PhotoPages } from './components/PhotoPages';
 import { Photos } from './components/Photos';
-import { cameraAt, resolvePhotos } from './lib';
+import { cameraAt, requiredPhotos, resolvePhotos } from './lib';
+import { VideoPage } from './components/VideoPage';
 import { EndingCast, Story } from './Stories';
 import type { Scene } from './timeline';
 import { TRANSITION_FRAMES } from './timeline';
@@ -27,8 +28,9 @@ export const SceneView: React.FC<{ scene: Scene; first: boolean }> = ({ scene, f
   }
 
   let body: React.ReactNode = null;
-  if (scene.kind === 'story') body = <Story id={scene.story} />;
-  if (scene.kind === 'photos') body = <PhotoPages srcs={resolvePhotos(scene.photos)} dur={dur - TRANSITION_FRAMES / fps / 2} frame={frame} fps={fps} sepia={scene.sepia} seed={scene.seed} />;
+  if (scene.kind === 'story') body = <Story id={scene.story} offset={scene.offset ?? 0} />;
+  if (scene.kind === 'photos') body = <PhotoPages srcs={resolvePhotos(scene.photos)} keep={requiredPhotos(scene.photos)} dur={dur - TRANSITION_FRAMES / fps / 2} frame={frame} fps={fps} sepia={scene.sepia} seed={scene.seed} />;
+  if (scene.kind === 'video') body = <VideoPage src={scene.src} startAt={scene.startAt} volume={scene.volume ?? 0} />;
   if (scene.kind === 'sixty' || scene.kind === 'mosaic') {
     body = (
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse at 50% 40%, #2a2f55, #0e1124)' }}>

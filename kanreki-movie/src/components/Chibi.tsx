@@ -4,7 +4,8 @@ import React from 'react';
 import { Img, spring, staticFile } from 'remotion';
 import sizes from '../charaSizes.json';
 
-export type Who = 'father' | 'mother' | 'childA' | 'childB' | 'childC' | 'childD';
+// wifeA / wifeC = あとから家族に加わったキャラ（childA / childC と並ぶ）
+export type Who = 'father' | 'mother' | 'childA' | 'childB' | 'childC' | 'childD' | 'wifeA' | 'wifeC';
 export type Pose = 'stand' | 'wave' | 'heart' | 'peace' | 'open' | 'jump' | 'think' | 'shy' | 'wave2' | 'crouch' | 'hips';
 export const POSES: Pose[] = ['stand', 'wave', 'heart', 'peace', 'open', 'jump', 'think', 'shy', 'wave2', 'crouch', 'hips'];
 

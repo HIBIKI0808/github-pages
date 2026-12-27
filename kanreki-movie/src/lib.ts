@@ -7,13 +7,15 @@ const idx = index.idx as Record<string, string>;
 const eras = index.eras as Record<string, string[]>;
 
 // 写真の指定（先頭8文字 or 'era:xx'）→ public 内のパス一覧
+//   頭に「!」をつけた写真は、時間が足りなくても間引かない（必ず出す）
 export const resolvePhotos = (photos: string[]): string[] =>
-  photos.flatMap((p) => {
+  photos.map((p) => p.replace(/^!/, '')).flatMap((p) => {
     if (p === 'era:*') return Object.entries(eras).filter(([e]) => !e.startsWith('9')).flatMap(([, ks]) => ks.map((k) => idx[k]));
     if (p.startsWith('era:')) return (eras[p.slice(4)] ?? []).map((k) => idx[k]);
     return idx[p] ? [idx[p]] : [];
   });
 export const photoPath = (key: string) => idx[key];
+export const requiredPhotos = (photos: string[]) => new Set(photos.filter((p) => p.startsWith('!')).map((p) => idx[p.slice(1)]).filter(Boolean));
 
 export const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 export const ease = Easing.bezier(0.45, 0, 0.25, 1);
