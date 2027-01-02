@@ -54,7 +54,9 @@ export const SCENES: Scene[] = [
   { kind: 'video', src: 'video/reveal.mp4', startAt: 8.6, from: 286, to: 292.5, transition: 'fade', note: '動画（大事なところだけ）' },
   { kind: 'story', story: 'finale', offset: 1, from: 292.5, to: 309, transition: 'iris', note: '後奏：夜の丘にみんな集まって花火（wifeA・wifeC も）' },
   { kind: 'story', story: 'thanks', from: 309, to: 323, transition: 'fade', note: '夜空に「いつもありがとう」と手書きで。家族みんなでハート' },
-  { kind: 'mosaic', from: 323, to: 343.6, transition: 'fade', photos: ['era:*'], note: '全部の写真のモザイク＋みんなで手をふる' },
+  { kind: 'mosaic', from: 323, to: 335, transition: 'fade', photos: ['era:*'], note: '全部の写真のモザイク＋みんなで手をふる' },
+  { kind: 'photos', from: 335, to: 343.6, transition: 'fade', seed: 0, note: '最後の1枚：みんなでお祝いした日の写真（大きく、そのまま暗転）',
+    photos: ['!32ED3B81'] },
 ];
 
 export const TOTAL_SECONDS = SCENES[SCENES.length - 1].to;
